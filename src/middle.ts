@@ -89,30 +89,39 @@ export default class Middle {
     }
   }
 
-  private collectKeys(container: NodePath<TSInterfaceDeclaration | TSTypeAliasDeclaration>, elements: NodePath<TSTypeElement>[]) { 
-    const list: string[] = []
-    elements.some((element) => { 
+  private collectKeys(container: NodePath<TSInterfaceDeclaration | TSTypeAliasDeclaration>, elements: NodePath<TSTypeElement>[], warn?: string) { 
+    const keys: string[] = []
+    if(elements.some((element) => { 
       if (element.isTSPropertySignature() || element.isTSMethodSignature()) {
         const key = element.get('key')
         if (Array.isArray(key)) return true
         if (key.isIdentifier()) {
-          list.push(key.node.name)
+          keys.push(key.node.name)
         } else if (key.isStringLiteral()) {
-          list.push(key.node.value)
+          keys.push(key.node.value)
         } else { 
           return true
         }
       } else { 
         return true
       }
-    }) || (this.analyze.locals[this.prefix.valueOf(container.node.id.name)] = list)
+    })) return
+    this.analyze.locals[this.prefix.valueOf(container.node.id.name)] = {
+      keys,
+      warn,
+    }
   }
 
   collect(path: NodePath<TSInterfaceDeclaration | TSTypeAliasDeclaration>) { 
     if (path.isTSInterfaceDeclaration()) {
       const { extends: _extends } = path.node
-      if (_extends && _extends.length) return
-      this.collectKeys(path, path.get('body').get('body'))
+      this.collectKeys(
+        path,
+        path.get('body').get('body'),
+        _extends && _extends.length
+          ? `\x1b[33m插件将忽略被继承者 第${path.node.loc?.start.line}行 ${path.node.id.name} ${this.name.filename}\x1b[0m`
+          : void 0
+      )
     } else { 
       const annotation = path.get('typeAnnotation')
       if (Array.isArray(annotation) || !annotation.isTSTypeLiteral()) return

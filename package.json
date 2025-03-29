@@ -1,6 +1,6 @@
 {
   "name": "@vope/vite-jsx-component-inject",
-  "version": "0.0.1-bate.5",
+  "version": "0.0.1-bate.9",
   "type": "commonjs",
   "description": "",
   "main": "dist/index.cjs",

@@ -10,8 +10,13 @@ interface AnalyzeOptions {
   injects: VField[]
 }
 
+interface Local { 
+  keys: string[]
+  warn?: string
+}
+
 export default class Analyze {
-  locals: Record<string, string[]> = {}
+  locals: Record<string, Local> = {}
 
   jsxImportCtx = ''
 
@@ -30,7 +35,9 @@ export default class Analyze {
 
   private ctx(path?: NodePath) {
     if (!path || !path.isIdentifier()) return
-    const annotation = path.get('typeAnnotation').get('typeAnnotation')
+    const ta = path.get('typeAnnotation')
+    if (!ta.isTSTypeAnnotation()) return
+    const annotation = ta.get('typeAnnotation')
     if (Array.isArray(annotation) || !annotation.isTSTypeReference()) return
     const tn = annotation.get('typeName')
     if (!tn.isIdentifier() || tn.node.name !== this.jsxImportCtx) return
@@ -45,7 +52,9 @@ export default class Analyze {
 
   private props(path: NodePath) { 
     if (!path.isIdentifier()) return false
-    const annotation = path.get('typeAnnotation').get('typeAnnotation')
+    const ta = path.get('typeAnnotation')
+    if(!ta.isTSTypeAnnotation()) return false
+    const annotation = ta.get('typeAnnotation')
     return Array.isArray(annotation)
       ? false
       : this.param(annotation) || false
@@ -56,15 +65,27 @@ export default class Analyze {
     if (!props) return false
     const caches = {} as Partial<Record<VField, string[]>>
     const propsResult = this.props(props)
-    if (propsResult && propsResult.length) { 
-      caches.props = propsResult
+    if (propsResult) { 
+      const { keys, warn } = propsResult
+      if (keys.length) { 
+        caches.props = keys
+        warn && console.warn(warn)
+      }
     }
     const { emits, slots } = this.ctx(ctx) || {}
-    if (emits && emits.length) { 
-      caches.emits = emits
+    if (emits) {
+      const { keys, warn } = emits
+      if (keys.length) { 
+        caches.emits = keys
+        warn && console.warn(warn)
+      }
     }
-    if (slots && slots.length) { 
-      caches.slots = slots
+    if (slots) { 
+      const { keys, warn } = slots
+      if (keys.length) { 
+        caches.slots = keys
+        warn && console.warn(warn)
+      }
     }
     return caches
   }
