@@ -1,6 +1,6 @@
 {
   "name": "@vope/vite-jsx-component-inject",
-  "version": "0.0.1-bate.10",
+  "version": "0.0.1-bate.11",
   "type": "commonjs",
   "description": "",
   "main": "dist/index.cjs",
@@ -9,7 +9,7 @@
   "typings": "dist/index.d.ts",
   "scripts": {
     "build": "esbuild ./build --outfile=build.cjs --format=cjs & node ./build.cjs",
-    "prepublish": "npm run build"
+    "prepublishOnly": "npm run build"
   },
   "keywords": [],
   "author": "",
