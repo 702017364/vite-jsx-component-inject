@@ -1,9 +1,8 @@
 import { PluginObj } from '@babel/core'
 import { declare } from '@babel/helper-plugin-utils'
-import { NodePath } from '@babel/traverse'
-import { ExportDeclaration, TSModuleDeclaration } from '@babel/types'
 import Middle from './middle'
 import { capitalize } from './util'
+import createVisitor from './visitor'
 
 interface Options { 
   /** 
@@ -47,55 +46,10 @@ export default declare<Options, PluginObj>((api, {
   data.jsxImportDefine = jsxImportDefine.reduce<Record<string, string>>((caches, value) => (caches[value] = value, caches), {})
   data.jsxImportCtx = jsxImportCtx
 
-  const ExportNamedDeclaration = (path: NodePath<ExportDeclaration>) => { 
-    if (!data.isNext()) return
-    const declaration = path.get('declaration')
-    const declarations = Array.isArray(declaration)
-      ? declaration
-      : [declaration]
-    declarations.forEach((declaration) => { 
-      if (declaration.isTSTypeAliasDeclaration() || declaration.isTSInterfaceDeclaration()) {
-        data.collect(declaration)
-      } else if (declaration.isTSModuleDeclaration()) { 
-        TSModuleDeclaration(declaration)
-      }
-    })
-  }
-
-  const TSModuleDeclaration = (path: NodePath<TSModuleDeclaration>) => { 
-    if (!data.isNext()) return
-    const id = path.get('id')
-    if (!id.isIdentifier()) return
-    const { prefix } = data
-    prefix.push(id.node.name)
-    const block = path.get('body')
-    block.isTSModuleBlock() && block.get('body').forEach((path) => {
-      path.isExportDeclaration() && ExportNamedDeclaration(path)
-    })
-    prefix.back()
-  }
-
   return {
     pre(file) { 
       data.initializa(file.opts.sourceFileName || void 0)
     },
-    visitor: {
-      Program: {
-        exit() { 
-          data.isNext() && data.clear()
-        },
-      },
-      CallExpression(path) { 
-        data.isNext() && data.extract(path)
-      },
-      TSTypeAliasDeclaration(path) { 
-        data.isNext() && data.collect(path)
-      },
-      TSInterfaceDeclaration(path) { 
-        data.isNext() && data.collect(path)
-      },
-      TSModuleDeclaration,
-      ExportNamedDeclaration,
-    },
+    visitor: createVisitor(data),
   }
 })

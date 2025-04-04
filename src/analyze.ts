@@ -34,9 +34,9 @@ export default class Analyze {
   }
 
   private ctx(path?: NodePath) {
-    if (!path || !path.isIdentifier()) return
+    if (!path) return
     const ta = path.get('typeAnnotation')
-    if (!ta.isTSTypeAnnotation()) return
+    if (Array.isArray(ta) || !ta.isTSTypeAnnotation()) return
     const annotation = ta.get('typeAnnotation')
     if (Array.isArray(annotation) || !annotation.isTSTypeReference()) return
     const tn = annotation.get('typeName')
