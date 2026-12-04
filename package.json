@@ -36,5 +36,10 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/702017364/vite-jsx-component-inject.git",
+    "directory": "packages/vite-jsx-component-inject"
   }
 }
