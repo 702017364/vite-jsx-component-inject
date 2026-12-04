@@ -4,6 +4,6 @@ export const capitalize = (text: string) =>
 const re_camel_case = /(?:^|-)([a-z])/g
 
 export const toCamelCase = (text: string) => 
-  text.replace(re_camel_case, ($0, $1: string) => $1.toLocaleUpperCase())
+  text.replace(re_camel_case, (_match, letter: string) => letter.toLocaleUpperCase())
 
 export const re_sep = /[\//]+/g

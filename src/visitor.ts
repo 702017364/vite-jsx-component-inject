@@ -35,11 +35,14 @@ const createVisitor = (local: Middle): Visitor<PluginPass> => {
   return {
     Program: {
       exit() { 
-        local.isNext() && local.clear()
+        if (!local.isNext()) return
+        local.collectImportedTypes()
+        local.flush()
+        local.clear()
       },
     },
     CallExpression(path) { 
-      local.isNext() && local.extract(path)
+      local.isNext() && local.queue(path)
     },
     TSTypeAliasDeclaration(path) { 
       local.isNext() && local.collect(path)

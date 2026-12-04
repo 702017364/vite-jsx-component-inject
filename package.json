@@ -1,6 +1,6 @@
 {
   "name": "@vope/vite-jsx-component-inject",
-  "version": "0.0.1-bate.11",
+  "version": "1.0.0",
   "type": "commonjs",
   "description": "",
   "main": "dist/index.cjs",
@@ -8,27 +8,27 @@
   "types": "dist/index.d.ts",
   "typings": "dist/index.d.ts",
   "scripts": {
-    "build": "esbuild ./build --outfile=build.cjs --format=cjs & node ./build.cjs",
+    "build": "esbuild ./build --outfile=build.cjs --format=cjs && node ./build.cjs",
+    "test": "npm run build && node --test test/*.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.6.3",
   "devDependencies": {
-    "@babel/core": "^7.26.10",
-    "@babel/traverse": "^7.26.10",
+    "@babel/core": "^8.1.3",
+    "@babel/traverse": "^8.1.3",
     "@types/babel__core": "^7.20.5",
     "@types/babel__helper-plugin-utils": "^7.10.3",
-    "@types/babel__traverse": "^7.20.6",
-    "@types/node": "^22.13.5",
-    "esbuild": "^0.25.1",
-    "rimraf": "^6.0.1",
-    "typescript": "^5.7.3"
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "rimraf": "^6.1.4"
   },
   "dependencies": {
-    "@babel/helper-plugin-utils": "^7.26.5",
-    "@babel/types": "^7.26.10"
+    "@babel/helper-plugin-utils": "^8.0.1",
+    "@babel/types": "^8.1.3",
+    "typescript": "6.0.3"
   },
   "files": [
     "dist"
